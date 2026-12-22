@@ -1,0 +1,19 @@
+# Example: run the proxy with the official Python image, no build step.
+# Replace the placeholders, then: docker compose -f docker-compose.example.yml up -d
+services:
+  iq-box-modbus-proxy:
+    image: python:3.14-alpine
+    container_name: iq-box-modbus-proxy
+    restart: unless-stopped
+    command: ["python3", "-B", "-u", "/app/modbus_proxy.py"]
+    ports:
+      - "0.0.0.0:1502:1502"          # or <host-ip>:1502:1502 to bind one interface only
+    volumes:
+      - ./modbus_proxy.py:/app/modbus_proxy.py:ro
+      - ./data:/data
+    environment:
+      - TARGET_HOST=<inverter-ip>
+      - ALLOWED=<box-ip>              # optional: only the box may connect
+      - DATA_DIR=/data
+    user: "1000:1000"                 # owner of ./data
+    mem_limit: 64m
